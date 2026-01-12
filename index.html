@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Tech Quest - Coach Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .progress-bar {
+            transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+
+        .heart-pulse {
+            animation: heart-beat 2s infinite;
+        }
+
+        @keyframes heart-beat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-[#020617] text-slate-200 min-h-screen selection:bg-blue-500/30">
+
+    <!-- ECRAN D'AUTHENTIFICATION -->
+    <div id="auth-screen"
+        class="hidden min-h-screen flex items-center justify-center p-6 animate__animated animate__fadeIn">
+        <div
+            class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] p-10 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent">
+            </div>
+            <div class="text-center mb-10">
+                <div
+                    class="inline-flex p-5 bg-blue-600 rounded-3xl mb-6 shadow-xl shadow-blue-500/20 animate__animated animate__zoomIn">
+                    <i data-lucide="shield-check" class="w-10 h-10 text-white"></i>
+                </div>
+                <h1 class="text-3xl font-black text-white tracking-tighter uppercase mb-2">Tech Quest</h1>
+                <p id="auth-subtitle" class="text-slate-400 font-medium">Connectez-vous pour continuer</p>
+            </div>
+            <form id="auth-form" class="space-y-5">
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] ml-1 text-left block">Nom
+                        d'agent</label>
+                    <input type="text" id="username" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-2xl py-4 px-5 text-white focus:border-blue-500 outline-none transition-all placeholder:text-slate-700"
+                        placeholder="Satoshi_99">
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] ml-1 text-left block">Clé
+                        de sécurité</label>
+                    <input type="password" id="password" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-2xl py-4 px-5 text-white focus:border-blue-500 outline-none transition-all placeholder:text-slate-700"
+                        placeholder="••••••••">
+                </div>
+                <p id="auth-error"
+                    class="text-red-400 text-xs text-center hidden font-semibold bg-red-400/10 py-2 rounded-lg"></p>
+                <button type="submit"
+                    class="w-full btn-gradient text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 text-sm uppercase tracking-wider">
+                    Initialiser la session
+                </button>
+            </form>
+            <button id="toggle-auth"
+                class="w-full mt-8 text-slate-500 hover:text-blue-400 text-xs font-bold transition-colors uppercase tracking-widest">
+                Nouvel agent ? Créer un profil
+            </button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PRINCIPAL -->
+    <div id="app-screen" class="hidden">
+        <nav class="sticky top-0 z-50 glass border-b border-slate-800/50 p-4">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-5">
+                    <div class="p-2.5 bg-blue-600 rounded-xl shadow-lg shadow-blue-500/20">
+                        <i data-lucide="terminal" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="hidden md:block">
+                        <h2 id="level-title"
+                            class="text-[10px] font-black uppercase tracking-widest text-blue-500 leading-none">JUNIOR
+                            DEV</h2>
+                        <div class="w-40 h-2 bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                            <div id="level-progress"
+                                class="progress-bar h-full bg-gradient-to-r from-blue-600 to-blue-400"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 sm:gap-8">
+                    <div
+                        class="flex items-center gap-1.5 bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-800">
+                        <div id="hearts-container" class="flex gap-1"></div>
+                    </div>
+
+                    <div class="flex items-center gap-2 group cursor-help">
+                        <i data-lucide="zap" class="w-5 h-5 text-yellow-400 fill-yellow-400 animate-pulse"></i>
+                        <span id="user-xp" class="font-mono font-black text-white text-lg tracking-tight">0 XP</span>
+                    </div>
+
+                    <div class="flex items-center gap-4 border-l border-slate-800 pl-4 sm:pl-8">
+                        <button id="logout-btn"
+                            class="p-2.5 hover:bg-red-500/10 rounded-xl text-slate-500 hover:text-red-500 transition-all active:scale-90">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-6xl mx-auto p-6 md:p-10 space-y-12">
+            <header
+                class="animate__animated animate__fadeIn flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h2 class="text-5xl font-black text-white tracking-tighter leading-none mb-3">
+                        <span id="current-day" class="text-blue-600 uppercase">...</span>
+                    </h2>
+                    <div class="flex items-center gap-3">
+                        <div class="h-px w-12 bg-blue-500/50"></div>
+                        <p id="day-objective"
+                            class="text-slate-400 text-lg font-medium italic opacity-70 tracking-tight">Objectif du
+                            jour...</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 items-center">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 rounded-2xl"
+                        id="badge-streak"></div>
+                </div>
+            </header>
+
+            <div class="grid lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-8 space-y-10">
+                    <!-- Daily Quest Card -->
+                    <section id="quest-card"
+                        class="rounded-[2.5rem] border border-slate-800 p-8 md:p-12 relative overflow-hidden transition-all duration-700 card-glow animate__animated animate__fadeInLeft">
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-current opacity-5 blur-3xl rounded-full"
+                            id="card-bg-blob"></div>
+
+                        <div class="relative z-10">
+                            <div id="quest-tag"
+                                class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/40 text-[10px] font-black uppercase tracking-[0.2em] mb-8 border border-white/5">
+                                <i id="quest-icon" data-lucide="target" class="w-4 h-4"></i>
+                                <span id="quest-duration">45 MIN</span>
+                            </div>
+
+                            <h3 id="quest-title"
+                                class="text-4xl font-black text-white mb-6 tracking-tighter uppercase leading-tight">
+                                Chargement...</h3>
+
+                            <div id="subtasks-list" class="grid gap-6 mb-10">
+                                <!-- Subtasks with tips -->
+                            </div>
+
+                            <!-- Vocabulary Capture -->
+                            <div class="mb-10 p-6 bg-black/30 rounded-3xl border border-white/5">
+                                <label
+                                    class="flex items-center gap-2 text-[10px] font-black text-blue-500 uppercase tracking-widest mb-4">
+                                    <i data-lucide="pen-tool" class="w-3 h-3"></i> Vocabulaire & Notes du jour
+                                </label>
+                                <textarea id="daily-notes"
+                                    class="w-full bg-transparent border-none text-slate-300 placeholder:text-slate-700 focus:ring-0 resize-none h-24 font-medium"
+                                    placeholder="Notez ici les mots clés (funding, MVP, etc.) ou vos réflexions..."></textarea>
+                            </div>
+
+                            <button id="complete-btn"
+                                class="w-full py-5 rounded-2xl font-black text-sm uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-2xl active:scale-[0.98]">
+                                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                                <span>VALIDER LA MISSION</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Resources Section -->
+                    <section class="animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="library" class="w-5 h-5 text-blue-500"></i>
+                                <h4 class="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">Outils de
+                                    Mission</h4>
+                            </div>
+                            <span class="h-px flex-grow mx-6 bg-slate-800/50"></span>
+                        </div>
+                        <div id="links-container" class="grid sm:grid-cols-2 gap-5">
+                            <!-- Links -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="lg:col-span-4 space-y-8 animate__animated animate__fadeInRight">
+                    <div class="bg-slate-900/40 rounded-[2.5rem] p-8 border border-slate-800/50">
+                        <div class="flex items-center gap-3 mb-8">
+                            <i data-lucide="map" class="w-4 h-4 text-blue-500"></i>
+                            <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Roadmap
+                                Hebdomadaire</h4>
+                        </div>
+                        <div id="roadmap-list" class="space-y-4">
+                            <!-- Roadmap items -->
+                        </div>
+                    </div>
+
+                    <!-- Phrasebook / Tips -->
+                    <div id="tip-box"
+                        class="bg-gradient-to-br from-slate-900 to-black rounded-[2rem] p-8 border border-slate-800/50 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <i data-lucide="message-square" class="w-16 h-16 text-blue-500"></i>
+                        </div>
+                        <h4 id="tip-title"
+                            class="font-black text-white text-lg tracking-tight mb-4 flex items-center gap-2">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-500"></i> Cheat Sheet
+                        </h4>
+                        <div id="tip-content" class="space-y-4 text-sm font-medium relative z-10 text-slate-400 italic">
+                            <!-- Tips go here -->
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const APP_ID = "english-tech-quest-v3-coach";
+
+        const PROGRAM = {
+            Monday: {
+                task: "Listening Pur",
+                objective: "Habituer ton cerveau aux accents et au rythme",
+                xp: 100, color: "blue", icon: "headphones", duration: "45 MIN",
+                subtasks: [
+                    { t: "Podcast Tech (15 min)", tip: "BBC 6 Minute, Tech Talk ou AI Explained. Pas besoin de tout comprendre." },
+                    { t: "Écoute active (15 min)", tip: "1ère écoute : idée générale. 2ème : noter 5 mots clés." },
+                    { t: "Mini résumé oral (15 min)", tip: "Explique à voix haute : 'This podcast talks about...'" }
+                ],
+                links: [
+                    { n: "BBC 6 Min English", u: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" },
+                    { n: "AI Explained (YT)", u: "https://www.youtube.com/@aiexplained-official" }
+                ],
+                cheatsheet: ["This podcast talks about...", "The main idea is...", "What I found interesting was..."]
+            },
+            Tuesday: {
+                task: "Speaking Guidé",
+                objective: "Parler sans bloquer (Fluidité > Précision)",
+                xp: 120, color: "purple", icon: "mic", duration: "45-60 MIN",
+                subtasks: [
+                    { t: "Shadowing (15 min)", tip: "Choisis une vidéo de 2 min. Parle en même temps que l'auteur (accent + rythme)." },
+                    { t: "Speaking Solo (20 min)", tip: "Sujets : Ton projet actuel, un problème résolu, ou l'IA en Afrique." },
+                    { t: "Auto-correction (10 min)", tip: "Enregistre-toi. Corrige uniquement les grosses erreurs." }
+                ],
+                links: [{ n: "Fireship (Short Tech)", u: "https://www.youtube.com/@Fireship" }],
+                cheatsheet: ["My current project is about...", "The core problem we solve is...", "In my opinion, AI will..."]
+            },
+            Wednesday: {
+                task: "Startup Mastery",
+                objective: "Être crédible dans l'écosystème international",
+                xp: 100, color: "emerald", icon: "briefcase", duration: "45 MIN",
+                subtasks: [
+                    { t: "Vidéo Startup (20 min)", tip: "Y Combinator ou Product Hunt. Focalise-toi sur le ton des fondateurs." },
+                    { t: "Vocabulaire (10 min)", tip: "Maîtrise : Funding, MVP, Scalability, Roadmap, User feedback." },
+                    { t: "Pitch Oral (15 min)", tip: "'My startup idea is... The problem is... Our solution is...'" }
+                ],
+                links: [{ n: "Y Combinator YT", u: "https://www.youtube.com/@ycombinator" }],
+                cheatsheet: ["We are building a...", "Our MVP focuses on...", "The scalability of this model is..."]
+            },
+            Thursday: {
+                task: "Real Conversation",
+                objective: "Parler avec de vraies personnes",
+                xp: 150, color: "orange", icon: "users", duration: "30-60 MIN",
+                subtasks: [
+                    { t: "Interaction Live", tip: "HelloTalk, Tandem ou Discord. Pas de Français !" },
+                    { t: "Poser des Questions", tip: "Garde ça simple. 'What are you working on?'" },
+                    { t: "Tech Stack Talk", tip: "Demande aux autres développeurs : 'What tech stack do you use?'" }
+                ],
+                links: [{ n: "HelloTalk", u: "https://www.hellotalk.com/" }],
+                cheatsheet: ["Are you a developer?", "What tech stack do you use?", "How long have you been working on this?"]
+            },
+            Friday: {
+                task: "Fun & Immersion",
+                objective: "Apprendre sans effort (Détente)",
+                xp: 80, color: "pink", icon: "tv", duration: "45 MIN",
+                subtasks: [
+                    { t: "Série/Vidéo 100% Anglais", tip: "Silicon Valley ou Tech Vlogs. Sous-titres ANGLAIS uniquement." },
+                    { t: "Zéro Pause", tip: "N'arrête pas pour chaque mot. Laisse ton cerveau absorber le flux." }
+                ],
+                links: [{ n: "Traversy Media", u: "https://www.youtube.com/@traversymedia" }],
+                cheatsheet: ["That was hilarious!", "I didn't catch that, but I get the gist.", "This dev's workflow is clean."]
+            },
+            Saturday: { task: "Deep Review", objective: "Consolider les acquis", xp: 50, color: "yellow", icon: "book-open", duration: "30 MIN", subtasks: [{ t: "Révision vocabulaire", tip: "Relis tes notes de la semaine." }], links: [], cheatsheet: [] },
+            Sunday: { task: "Offline Break", objective: "Repos total", xp: 0, color: "slate", icon: "coffee", duration: "OFF", subtasks: [{ t: "Enjoy your day!", tip: "No English required." }], links: [], cheatsheet: [] }
+        };
+
+        const LEVELS = [
+            { min: 0, t: "Junior Dev" }, { min: 500, t: "Senior Engineer" }, { min: 1500, t: "Tech Lead" }, { min: 3000, t: "Founder" }, { min: 5000, t: "Unicorn CEO" }
+        ];
+
+        let state = { currentUser: null, isRegistering: false };
+
+        const authScreen = document.getElementById('auth-screen');
+        const appScreen = document.getElementById('app-screen');
+        const authForm = document.getElementById('auth-form');
+        const toggleAuthBtn = document.getElementById('toggle-auth');
+        const authError = document.getElementById('auth-error');
+
+        window.onload = () => {
+            const session = localStorage.getItem(`${APP_ID}-session`);
+            if (session) {
+                const users = JSON.parse(localStorage.getItem(`${APP_ID}-users`) || "[]");
+                state.currentUser = users.find(u => u.username === session);
+            }
+            render();
+        };
+
+        toggleAuthBtn.onclick = () => {
+            state.isRegistering = !state.isRegistering;
+            document.getElementById('auth-subtitle').innerText = state.isRegistering ? "Créez votre profil d'agent Tech" : "Connectez-vous pour continuer";
+            toggleAuthBtn.innerText = state.isRegistering ? "Déjà un profil ? Se connecter" : "Nouvel agent ? Créer un profil";
+        };
+
+        authForm.onsubmit = (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value;
+            let users = JSON.parse(localStorage.getItem(`${APP_ID}-users`) || "[]");
+
+            if (state.isRegistering) {
+                if (users.some(user => user.username.toLowerCase() === u.toLowerCase())) {
+                    showError("Code d'agent déjà utilisé."); return;
+                }
+                const newUser = { username: u, password: p, xp: 0, lastDate: null, streak: 0, vocab: {} };
+                users.push(newUser);
+                localStorage.setItem(`${APP_ID}-users`, JSON.stringify(users));
+                login(newUser);
+            } else {
+                const user = users.find(user => user.username.toLowerCase() === u.toLowerCase() && user.password === p);
+                if (user) login(user);
+                else showError("Accès crypté refusé.");
+            }
+        };
+
+        function login(user) {
+            state.currentUser = user;
+            localStorage.setItem(`${APP_ID}-session`, user.username);
+            render();
+        }
+
+        document.getElementById('logout-btn').onclick = () => {
+            state.currentUser = null;
+            localStorage.removeItem(`${APP_ID}-session`);
+            render();
+        };
+
+        function showError(msg) {
+            authError.innerText = msg;
+            authError.classList.remove('hidden');
+            setTimeout(() => authError.classList.add('hidden'), 3000);
+        }
+
+        function render() {
+            if (!state.currentUser) {
+                authScreen.classList.remove('hidden');
+                appScreen.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            authScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+
+            const now = new Date();
+            const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
+            const data = PROGRAM[today] || PROGRAM.Sunday;
+            const isDone = state.currentUser.lastDate === now.toDateString();
+
+            // Hearts Logic
+            const heartsContainer = document.getElementById('hearts-container');
+            heartsContainer.innerHTML = [1, 2, 3].map(i => {
+                const isFull = i <= (isDone ? 3 : 2);
+                return `<i data-lucide="heart" class="w-5 h-5 ${isFull ? 'text-red-500 fill-red-500 heart-pulse' : 'text-slate-800'}"></i>`;
+            }).join('');
+
+            // Basic UI
+            document.getElementById('user-xp').innerText = `${state.currentUser.xp} XP`;
+            document.getElementById('current-day').innerText = `🟢 ${today.toUpperCase()}`;
+            document.getElementById('day-objective').innerText = data.objective;
+            document.getElementById('quest-duration').innerText = data.duration;
+
+            const streakElem = document.getElementById('badge-streak');
+            streakElem.innerHTML = `<i data-lucide="flame" class="w-4 h-4 ${state.currentUser.streak > 0 ? 'text-orange-500 fill-orange-500' : 'text-slate-700'}"></i><span class="text-xs font-bold uppercase tracking-widest text-white">Streak: ${state.currentUser.streak || 0}</span>`;
+
+            // Quest Content
+            document.getElementById('quest-title').innerText = data.task;
+            document.getElementById('quest-icon').setAttribute('data-lucide', data.icon);
+
+            const subList = document.getElementById('subtasks-list');
+            subList.innerHTML = data.subtasks.map((st, i) => `
+                <div class="space-y-2 group animate__animated animate__fadeInUp" style="animation-delay: ${i * 0.1}s">
+                    <div class="flex items-center gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-xl border-2 border-slate-700 flex items-center justify-center">
+                            ${isDone ? `<i data-lucide="check" class="w-5 h-5 text-blue-500"></i>` : `<i data-lucide="circle" class="w-3 h-3 text-slate-800"></i>`}
+                        </div>
+                        <span class="text-lg font-bold tracking-tight text-white">${st.t}</span>
+                    </div>
+                    <p class="ml-12 text-sm text-slate-500 italic leading-relaxed">Conseil : ${st.tip}</p>
+                </div>
+            `).join('');
+
+            // Vocab System
+            const noteArea = document.getElementById('daily-notes');
+            noteArea.value = state.currentUser.vocab[now.toDateString()] || "";
+            noteArea.oninput = (e) => {
+                state.currentUser.vocab[now.toDateString()] = e.target.value;
+                saveUser();
+            };
+
+            // Quest Styles
+            const card = document.getElementById('quest-card');
+            const colorMap = {
+                blue: 'border-blue-500/50 bg-blue-500/5 text-blue-400',
+                purple: 'border-purple-500/50 bg-purple-500/5 text-purple-400',
+                emerald: 'border-emerald-500/50 bg-emerald-500/5 text-emerald-400',
+                orange: 'border-orange-500/50 bg-orange-500/5 text-orange-400',
+                pink: 'border-pink-500/50 bg-pink-500/5 text-pink-400',
+                yellow: 'border-yellow-500/50 bg-yellow-500/5 text-yellow-400',
+                slate: 'border-slate-500/50 bg-slate-500/5 text-slate-400'
+            };
+            card.className = `rounded-[2.5rem] border-2 p-8 md:p-12 relative overflow-hidden transition-all duration-700 card-glow ${colorMap[data.color]}`;
+            document.getElementById('card-bg-blob').style.color = `var(--tw-${data.color}-500)`;
+
+            // Cheat Sheet
+            const tipContent = document.getElementById('tip-content');
+            if (data.cheatsheet.length > 0) {
+                tipContent.innerHTML = data.cheatsheet.map(phrase => `
+                    <div class="p-3 bg-white/5 rounded-xl border border-white/5 text-xs font-mono text-blue-400">
+                        "${phrase}"
+                    </div>
+                `).join('');
+            } else {
+                tipContent.innerHTML = "<p>Détente totale aujourd'hui.</p>";
+            }
+
+            // Completion Logic
+            const btn = document.getElementById('complete-btn');
+            btn.disabled = isDone || data.xp === 0;
+            btn.innerHTML = isDone ? "MISSION TERMINÉE" : `VALIDER LA MISSION (+${data.xp} XP)`;
+            btn.className = isDone
+                ? "w-full py-5 rounded-2xl font-black text-sm tracking-widest bg-slate-800 text-slate-500 cursor-not-allowed uppercase"
+                : "w-full py-5 rounded-2xl font-black text-sm tracking-widest bg-white text-black hover:bg-blue-600 hover:text-white shadow-2xl transition-all uppercase";
+
+            btn.onclick = () => {
+                state.currentUser.xp += data.xp;
+                state.currentUser.lastDate = now.toDateString();
+                state.currentUser.streak = (state.currentUser.streak || 0) + 1;
+                saveUser();
+                render();
+            };
+
+            // Roadmap
+            document.getElementById('roadmap-list').innerHTML = Object.entries(PROGRAM).map(([day, d]) => `
+                <div class="flex items-center gap-4 p-4 rounded-2xl transition-all ${day === today ? 'bg-blue-600/10 border border-blue-500/20' : 'opacity-25'}">
+                    <div class="font-mono text-[10px] font-black w-8 text-blue-500">${day.substring(0, 3).toUpperCase()}</div>
+                    <div class="text-[11px] font-black text-white truncate uppercase">${d.task}</div>
+                </div>
+            `).join('');
+
+            // Resources
+            document.getElementById('links-container').innerHTML = data.links.map(l => `
+                <a href="${l.u}" target="_blank" class="flex items-center justify-between p-6 bg-slate-900/50 border border-slate-800 rounded-3xl hover:border-blue-500 transition-all group">
+                    <span class="text-sm font-black text-slate-300 group-hover:text-white uppercase">${l.n}</span>
+                    <i data-lucide="external-link" class="w-4 h-4 text-slate-700 group-hover:text-blue-500"></i>
+                </a>
+            `).join('');
+
+            // Leveling
+            const currentLevel = [...LEVELS].reverse().find(l => state.currentUser.xp >= l.min) || LEVELS[0];
+            const nextLevel = LEVELS[LEVELS.indexOf(currentLevel) + 1];
+            document.getElementById('level-title').innerText = currentLevel.t;
+            if (nextLevel) {
+                const perc = ((state.currentUser.xp - currentLevel.min) / (nextLevel.min - currentLevel.min)) * 100;
+                document.getElementById('level-progress').style.width = `${perc}%`;
+            }
+
+            lucide.createIcons();
+        }
+
+        function saveUser() {
+            let users = JSON.parse(localStorage.getItem(`${APP_ID}-users`) || "[]");
+            users = users.map(u => u.username === state.currentUser.username ? state.currentUser : u);
+            localStorage.setItem(`${APP_ID}-users`, JSON.stringify(users));
+        }
+    </script>
+</body>
+
+</html>
